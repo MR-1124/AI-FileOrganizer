@@ -1,0 +1,90 @@
+<Page
+    x:Class="AIFileOrganizer.App.Views.HistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:AIFileOrganizer.ViewModels">
+
+    <Grid RowSpacing="14" RowDefinitions="Auto,Auto,*">
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock
+                    Text="History &amp; Undo"
+                    Style="{StaticResource WorkbenchPageTitleStyle}"
+                    AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock
+                    Text="Every approved operation is recorded in SQLite with pre-op intent and verification snapshots. Undo activates only when reversal preconditions pass cleanly."
+                    Style="{StaticResource WorkbenchCaptionStyle}" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Command="{x:Bind ViewModel.RefreshCommand}"
+                Content="Refresh"
+                AutomationProperties.Name="Refresh operation journal" />
+            <Button
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Style="{StaticResource AccentButtonStyle}"
+                Command="{x:Bind ViewModel.UndoLatestBatchCommand}"
+                Content="Undo Reversible Batch"
+                AutomationProperties.Name="Undo reversible operations in latest batch" />
+        </Grid>
+
+        <InfoBar
+            Grid.Row="1"
+            IsOpen="True"
+            IsClosable="False"
+            Severity="Informational"
+            Title="Operation Journal Status"
+            Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+
+        <Border Grid.Row="2" Style="{StaticResource WorkbenchPanelStyle}" Padding="10">
+            <ListView
+                ItemsSource="{x:Bind ViewModel.Entries}"
+                SelectionMode="None"
+                AutomationProperties.Name="Operation journal entries">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:JournalItemViewModel">
+                        <Border
+                            BorderBrush="{ThemeResource ArchivistBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="8,10"
+                            AutomationProperties.Name="{x:Bind AccessibilityName}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Border
+                                            Background="{ThemeResource ArchivistSurfaceSubtleBrush}"
+                                            CornerRadius="3"
+                                            Padding="6,2">
+                                            <TextBlock Text="{x:Bind StateText}" FontSize="11" FontWeight="SemiBold" />
+                                        </Border>
+                                        <TextBlock Text="{x:Bind TimestampText}" Style="{StaticResource WorkbenchCaptionStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{x:Bind SourcePath}" Style="{StaticResource WorkbenchMonoTextStyle}" />
+                                    <TextBlock
+                                        Text="{x:Bind TargetPath}"
+                                        Style="{StaticResource WorkbenchMonoTextStyle}"
+                                        Foreground="{ThemeResource ArchivistInkSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind OutcomeMessage}" Style="{StaticResource WorkbenchCaptionStyle}" />
+                                    <TextBlock Text="{x:Bind UndoReason}" Style="{StaticResource WorkbenchCaptionStyle}" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Content="Undo"
+                                    IsEnabled="{x:Bind CanUndo}"
+                                    Tag="{x:Bind}"
+                                    Click="OnUndoItemClick"
+                                    ToolTipService.ToolTip="{x:Bind UndoReason}"
+                                    AutomationProperties.Name="{x:Bind UndoReason}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+    </Grid>
+</Page>

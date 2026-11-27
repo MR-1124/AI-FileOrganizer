@@ -1,0 +1,265 @@
+<Page
+    x:Class="AIFileOrganizer.App.Views.ReviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:AIFileOrganizer.ViewModels"
+    KeyDown="OnPageKeyDown">
+
+    <Grid RowSpacing="12" RowDefinitions="Auto,Auto,*,Auto">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="WideReviewState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="960" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ReviewListCol.Width" Value="1.35*" />
+                        <Setter Target="ReviewInspectorCol.Width" Value="0.95*" />
+                        <Setter Target="InspectorBorder.(Grid.Row)" Value="0" />
+                        <Setter Target="InspectorBorder.(Grid.Column)" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="NarrowReviewState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ReviewListCol.Width" Value="*" />
+                        <Setter Target="ReviewInspectorCol.Width" Value="0" />
+                        <Setter Target="InspectorBorder.(Grid.Row)" Value="1" />
+                        <Setter Target="InspectorBorder.(Grid.Column)" Value="0" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock
+                    Text="Review &amp; Apply"
+                    Style="{StaticResource WorkbenchPageTitleStyle}"
+                    AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock
+                    Text="Inspect every proposal, edit destinations with live policy validation, resolve collisions via Skip or Keep Both, and confirm before any file moves."
+                    Style="{StaticResource WorkbenchCaptionStyle}" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Command="{x:Bind ViewModel.ViewHistoryCommand}"
+                Content="History &amp; Undo →"
+                AutomationProperties.Name="Open History and Undo" />
+        </Grid>
+
+        <!-- Filter & Bulk Bar -->
+        <Border Grid.Row="1" Style="{StaticResource WorkbenchPanelStyle}" Padding="14">
+            <Grid RowSpacing="10" RowDefinitions="Auto,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,220,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                    <TextBox
+                        x:Name="SearchFilterBox"
+                        Grid.Column="0"
+                        PlaceholderText="Filter by path or rationale (Ctrl+F)…"
+                        Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Filter proposals" />
+                    <ComboBox
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{x:Bind ViewModel.FilterOptions}"
+                        SelectedItem="{x:Bind ViewModel.ActiveFilter, Mode=TwoWay}"
+                        AutomationProperties.Name="Proposal filter mode" />
+                    <Button
+                        Grid.Column="2"
+                        Content="Select Valid"
+                        Command="{x:Bind ViewModel.SelectAllValidCommand}"
+                        AutomationProperties.Name="Select all valid proposals" />
+                    <Button
+                        Grid.Column="3"
+                        Content="Deselect All"
+                        Command="{x:Bind ViewModel.DeselectAllCommand}"
+                        AutomationProperties.Name="Deselect all proposals" />
+                    <Button
+                        Grid.Column="4"
+                        Content="Conflicts: Skip"
+                        Command="{x:Bind ViewModel.ResolveAllConflictsSkipCommand}"
+                        AutomationProperties.Name="Resolve all conflicts as Skip" />
+                    <Button
+                        Grid.Column="5"
+                        Content="Conflicts: Keep Both"
+                        Command="{x:Bind ViewModel.ResolveAllConflictsKeepBothCommand}"
+                        AutomationProperties.Name="Resolve all conflicts as Keep Both" />
+                </Grid>
+
+                <TextBlock
+                    Grid.Row="1"
+                    Text="{x:Bind ViewModel.SummaryBarText, Mode=OneWay}"
+                    Style="{StaticResource WorkbenchMonoTextStyle}" />
+            </Grid>
+        </Border>
+
+        <!-- Split Pane: Proposal List + Inspector -->
+        <Grid Grid.Row="2" ColumnSpacing="14" RowSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ReviewListCol" Width="1.35*" />
+                <ColumnDefinition x:Name="ReviewInspectorCol" Width="0.95*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Proposals List -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource WorkbenchPanelStyle}" Padding="10">
+                <ListView
+                    ItemsSource="{x:Bind ViewModel.FilteredProposals}"
+                    SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
+                    SelectionMode="Single"
+                    KeyDown="OnProposalsListKeyDown"
+                    AutomationProperties.Name="Staged organization proposals list">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProposalItemViewModel">
+                            <Grid
+                                ColumnDefinitions="Auto,*"
+                                ColumnSpacing="10"
+                                Padding="4,8"
+                                AutomationProperties.Name="{x:Bind AccessibilityRowName, Mode=OneWay}">
+                                <CheckBox
+                                    Grid.Column="0"
+                                    MinWidth="24"
+                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                    IsEnabled="{x:Bind CanSelect, Mode=OneWay}"
+                                    AutomationProperties.Name="{x:Bind SourceFileName}" />
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            Text="{x:Bind SourceRelativePath}"
+                                            Style="{StaticResource WorkbenchMonoTextStyle}"
+                                            FontWeight="SemiBold" />
+                                        <Border
+                                            Grid.Column="1"
+                                            Background="{ThemeResource ArchivistSurfaceSubtleBrush}"
+                                            CornerRadius="3"
+                                            Padding="6,1">
+                                            <TextBlock Text="{x:Bind ActionBadgeText, Mode=OneWay}" FontSize="11" />
+                                        </Border>
+                                        <Border
+                                            Grid.Column="2"
+                                            Background="{ThemeResource ArchivistSurfaceSubtleBrush}"
+                                            CornerRadius="3"
+                                            Padding="6,1">
+                                            <TextBlock Text="{x:Bind ConfidenceBadgeText, Mode=OneWay}" FontSize="11" />
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock
+                                        Text="{x:Bind DisplayedDestination, Mode=OneWay}"
+                                        Style="{StaticResource WorkbenchMonoTextStyle}"
+                                        Foreground="{ThemeResource ArchivistInkSecondaryBrush}" />
+
+                                    <TextBlock
+                                        Text="{x:Bind ConflictBadgeText, Mode=OneWay}"
+                                        Visibility="{x:Bind HasConflict, Mode=OneWay}"
+                                        FontSize="11"
+                                        Foreground="{ThemeResource ArchivistSemanticCautionBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Border>
+
+            <!-- Inspector Pane -->
+            <Border x:Name="InspectorBorder" Grid.Row="0" Grid.Column="1" Style="{StaticResource WorkbenchPanelStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
+                        <TextBlock
+                            Text="Proposal Inspector"
+                            Style="{StaticResource WorkbenchSectionTitleStyle}"
+                            AutomationProperties.HeadingLevel="Level2" />
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Current Source Path" Style="{StaticResource WorkbenchCaptionStyle}" />
+                            <TextBlock
+                                Text="{x:Bind ViewModel.SelectedRow.SourceCanonicalPath, Mode=OneWay}"
+                                Style="{StaticResource WorkbenchMonoTextStyle}" />
+                        </StackPanel>
+
+                        <TextBox
+                            Header="Proposed Destination Path (Inline Edit — Live Revalidated)"
+                            FontFamily="{StaticResource ArchivistMonoFont}"
+                            Text="{x:Bind ViewModel.SelectedRow.EditableDestinationPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Edit destination path for selected proposal" />
+
+                        <Border Style="{StaticResource WorkbenchSubtleStripStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Validation &amp; Safety Warnings" FontWeight="SemiBold" />
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.SelectedRow.WarningOrValidationSummary, Mode=OneWay}"
+                                    Style="{StaticResource WorkbenchCaptionStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource WorkbenchSubtleStripStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Rationale &amp; Evidence" FontWeight="SemiBold" />
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.SelectedRow.ReasonSummary, Mode=OneWay}"
+                                    Style="{StaticResource WorkbenchCaptionStyle}" />
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.SelectedRow.EvidenceSummary, Mode=OneWay}"
+                                    Style="{StaticResource WorkbenchCaptionStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Conflict Resolution Controls (Non-Destructive Only: Skip or Keep Both) -->
+                        <StackPanel
+                            Spacing="8"
+                            Visibility="{x:Bind ViewModel.SelectedRow.HasConflict, Mode=OneWay}">
+                            <TextBlock Text="Conflict Resolution (Overwrite Disabled)" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button
+                                    Content="Skip This File"
+                                    Command="{x:Bind ViewModel.SetRowConflictSkipCommand}"
+                                    CommandParameter="{x:Bind ViewModel.SelectedRow, Mode=OneWay}"
+                                    AutomationProperties.Name="Skip conflicting file" />
+                                <Button
+                                    Content="Keep Both (Auto-Suffix)"
+                                    Command="{x:Bind ViewModel.SetRowConflictKeepBothCommand}"
+                                    CommandParameter="{x:Bind ViewModel.SelectedRow, Mode=OneWay}"
+                                    AutomationProperties.Name="Keep both files with safe suffix" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button
+                            Content="Mark No Change (Keep at Source)"
+                            Command="{x:Bind ViewModel.MarkRowNoChangeCommand}"
+                            CommandParameter="{x:Bind ViewModel.SelectedRow, Mode=OneWay}"
+                            AutomationProperties.Name="Mark selected proposal as No Change" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Apply Gate Bar -->
+        <Border Grid.Row="3" Style="{StaticResource WorkbenchPanelStyle}" Padding="14">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="{x:Bind ViewModel.ApprovalGateMessage, Mode=OneWay}"
+                        FontWeight="SemiBold" />
+                    <TextBlock
+                        Text="{x:Bind ViewModel.ApplyStatusMessage, Mode=OneWay}"
+                        Style="{StaticResource WorkbenchCaptionStyle}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="1"
+                    Style="{StaticResource AccentButtonStyle}"
+                    IsEnabled="{x:Bind ViewModel.CanApplySelected, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.ApplyApprovedPlanCommand}"
+                    Content="Review &amp; Apply Selected…"
+                    AutomationProperties.Name="Confirm and apply selected organization proposals" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

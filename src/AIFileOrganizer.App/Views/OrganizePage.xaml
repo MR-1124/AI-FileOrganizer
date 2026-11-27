@@ -1,0 +1,147 @@
+<Page
+    x:Class="AIFileOrganizer.App.Views.OrganizePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:AIFileOrganizer.ViewModels">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Text="Organize &amp; Prompt"
+                    Style="{StaticResource WorkbenchPageTitleStyle}"
+                    AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock
+                    Text="Describe how your scanned inventory should be organized. Proposal generation is strictly read-only and creates zero folders or file moves."
+                    Style="{StaticResource WorkbenchCaptionStyle}" />
+            </StackPanel>
+
+            <InfoBar
+                IsOpen="True"
+                IsClosable="False"
+                Severity="Informational"
+                Title="Active AI Privacy Posture"
+                Message="{x:Bind ViewModel.ActiveAiPostureLabel, Mode=OneWay}"
+                AutomationProperties.Name="Active AI privacy posture" />
+
+            <!-- 1. Active Scan Inventory Summary -->
+            <Border Style="{StaticResource WorkbenchPanelStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        Text="1. Active Scan Inventory"
+                        Style="{StaticResource WorkbenchSectionTitleStyle}"
+                        AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock
+                        Text="{x:Bind ViewModel.SessionSummaryText, Mode=OneWay}"
+                        Style="{StaticResource WorkbenchMonoTextStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Approved Destination Root -->
+            <Border Style="{StaticResource WorkbenchPanelStyle}">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock
+                                Text="2. Approved Destination Root"
+                                Style="{StaticResource WorkbenchSectionTitleStyle}"
+                                AutomationProperties.HeadingLevel="Level2" />
+                            <TextBlock
+                                Text="Every AI-suggested or edited destination is strictly confined inside this root."
+                                Style="{StaticResource WorkbenchCaptionStyle}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            Content="Default to Scan Root"
+                            Command="{x:Bind ViewModel.ResetDestinationToScanRootCommand}"
+                            AutomationProperties.Name="Reset destination root to scan root" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox
+                            Grid.Column="0"
+                            Header="Destination Root Path"
+                            FontFamily="{StaticResource ArchivistMonoFont}"
+                            Text="{x:Bind ViewModel.DestinationRootPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Approved destination root path" />
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Bottom"
+                            Content="Browse…"
+                            Command="{x:Bind ViewModel.BrowseDestinationFolderCommand}"
+                            AutomationProperties.Name="Browse destination folder" />
+                    </Grid>
+
+                    <TextBlock
+                        Text="{x:Bind ViewModel.DestinationStatusMessage, Mode=OneWay}"
+                        Style="{StaticResource WorkbenchCaptionStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Organization Instruction & Starter Templates -->
+            <Border Style="{StaticResource WorkbenchPanelStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock
+                        Text="3. Organization Instruction"
+                        Style="{StaticResource WorkbenchSectionTitleStyle}"
+                        AutomationProperties.HeadingLevel="Level2" />
+
+                    <ItemsControl
+                        ItemsSource="{x:Bind ViewModel.InstructionTemplates}"
+                        AutomationProperties.Name="Instruction starter templates">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:InstructionTemplateOption">
+                                <Button
+                                    Content="{x:Bind Title}"
+                                    Tag="{x:Bind}"
+                                    Click="OnTemplateClick"
+                                    AutomationProperties.Name="{x:Bind Title}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBox
+                        Header="Describe how files should be grouped or named"
+                        AcceptsReturn="True"
+                        MinHeight="88"
+                        TextWrapping="Wrap"
+                        Text="{x:Bind ViewModel.InstructionText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Organization instruction prompt"
+                        AutomationProperties.HelpText="Enter natural-language organization criteria" />
+
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                        <Button
+                            Grid.Column="0"
+                            Style="{StaticResource AccentButtonStyle}"
+                            IsEnabled="{x:Bind ViewModel.CanGenerateProposals, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.GenerateProposalsCommand}"
+                            Content="Generate Proposals"
+                            AutomationProperties.Name="Generate staged organization proposals" />
+                        <Button
+                            Grid.Column="1"
+                            Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.CancelGenerationCommand}"
+                            Content="Cancel"
+                            AutomationProperties.Name="Cancel proposal generation" />
+                        <TextBlock
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Text="{x:Bind ViewModel.GenerationStatusMessage, Mode=OneWay}"
+                            Style="{StaticResource WorkbenchCaptionStyle}" />
+                        <Button
+                            Grid.Column="3"
+                            Visibility="{x:Bind ViewModel.HasGeneratedPlan, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.OpenReviewWorkbenchCommand}"
+                            Content="Open Review &amp; Apply →"
+                            AutomationProperties.Name="Open Review and Apply workbench" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

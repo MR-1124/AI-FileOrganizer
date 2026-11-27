@@ -1,0 +1,509 @@
+<Page
+    x:Class="AIFileOrganizer.App.Views.ScanSetupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:AIFileOrganizer.ViewModels">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid RowSpacing="16" MaxWidth="1360" HorizontalAlignment="Stretch">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup>
+                    <VisualState x:Name="WideState">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="960" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="Col0.Width" Value="1.2*" />
+                            <Setter Target="Col1.Width" Value="0.95*" />
+                            <Setter Target="ExclusionsPanel.(Grid.Row)" Value="0" />
+                            <Setter Target="ExclusionsPanel.(Grid.Column)" Value="1" />
+                            <Setter Target="ExclusionsPanel.Margin" Value="16,0,0,0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="NarrowState">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="Col0.Width" Value="*" />
+                            <Setter Target="Col1.Width" Value="0" />
+                            <Setter Target="ExclusionsPanel.(Grid.Row)" Value="1" />
+                            <Setter Target="ExclusionsPanel.(Grid.Column)" Value="0" />
+                            <Setter Target="ExclusionsPanel.Margin" Value="0,16,0,0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Page Header -->
+            <StackPanel Grid.Row="0" Spacing="4">
+                <TextBlock
+                    Text="Scan &amp; Scope"
+                    Style="{StaticResource WorkbenchPageTitleStyle}"
+                    AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock
+                    Text="Select a folder or drive, review exclusions, and run a read-only scan. Nothing on disk is altered during scan or inspection."
+                    Style="{StaticResource WorkbenchCaptionStyle}" />
+            </StackPanel>
+
+            <!-- Read-Only Boundary Notice -->
+            <InfoBar
+                Grid.Row="1"
+                IsOpen="True"
+                IsClosable="False"
+                Severity="Informational"
+                Title="Read-Only Scan Stage"
+                Message="{x:Bind ViewModel.ScanAvailabilityMessage, Mode=OneWay}"
+                AutomationProperties.Name="Read-only scan boundary notice" />
+
+            <!-- Responsive Two-Column Workbench -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="Col0" Width="1.2*" />
+                    <ColumnDefinition x:Name="Col1" Width="0.95*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Left Column: Target Source + Scan Mode + Phase Gate -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="16">
+
+                    <!-- 1. Target Folder or Drive -->
+                    <Border Style="{StaticResource WorkbenchPanelStyle}">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock
+                                        Text="1. Target Folder or Drive"
+                                        Style="{StaticResource WorkbenchSectionTitleStyle}"
+                                        AutomationProperties.HeadingLevel="Level2" />
+                                    <TextBlock
+                                        Text="Choose a folder with the native Windows picker, pick a ready drive, or paste a local path to verify directory access."
+                                        Style="{StaticResource WorkbenchCaptionStyle}" />
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="1"
+                                    Content="Clear"
+                                    Command="{x:Bind ViewModel.ClearTargetCommand}"
+                                    VerticalAlignment="Top"
+                                    AutomationProperties.Name="Clear selected folder or drive" />
+                            </Grid>
+
+                            <!-- Primary Picker & Drive Controls -->
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Button
+                                    x:Name="BrowseFolderButton"
+                                    Grid.Column="0"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Command="{x:Bind ViewModel.BrowseFolderCommand}"
+                                    ToolTipService.ToolTip="Open Windows folder picker (Ctrl+O)"
+                                    AutomationProperties.Name="Browse for folder"
+                                    AutomationProperties.HelpText="Opens the native Windows folder picker dialog">
+                                    <Button.KeyboardAccelerators>
+                                        <KeyboardAccelerator Key="O" Modifiers="Control" />
+                                    </Button.KeyboardAccelerators>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE838;" FontSize="14" AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock Text="Browse Folder…" />
+                                    </StackPanel>
+                                </Button>
+
+                                <ComboBox
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    PlaceholderText="Or choose a ready drive…"
+                                    ItemsSource="{x:Bind ViewModel.AvailableDrives}"
+                                    SelectedItem="{x:Bind ViewModel.SelectedDrive, Mode=TwoWay}"
+                                    DisplayMemberPath="DisplayLabel"
+                                    AutomationProperties.Name="Available Windows drives"
+                                    AutomationProperties.HelpText="Select a local or removable drive root to verify read access" />
+
+                                <Button
+                                    Grid.Column="2"
+                                    Command="{x:Bind ViewModel.RefreshDrivesCommand}"
+                                    ToolTipService.ToolTip="Refresh available drives"
+                                    AutomationProperties.Name="Refresh drives">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="14" AutomationProperties.AccessibilityView="Raw" />
+                                </Button>
+                            </Grid>
+
+                            <!-- Direct Path Input -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBox
+                                    x:Name="PathInputBox"
+                                    Grid.Column="0"
+                                    Header="Direct local path"
+                                    PlaceholderText="e.g. D:\Documents or C:\Users\Name\Downloads"
+                                    FontFamily="{StaticResource ArchivistMonoFont}"
+                                    Text="{x:Bind ViewModel.PathInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    KeyDown="OnPathInputKeyDown"
+                                    AutomationProperties.Name="Target folder path input"
+                                    AutomationProperties.HelpText="Enter a local folder or drive path and press Enter or Validate Path" />
+                                <Button
+                                    Grid.Column="1"
+                                    VerticalAlignment="Bottom"
+                                    Content="Validate Path"
+                                    Command="{x:Bind ViewModel.ApplyPathInputCommand}"
+                                    AutomationProperties.Name="Validate entered folder path" />
+                            </Grid>
+
+                            <!-- Target Validation States -->
+                            <!-- Loading State -->
+                            <Border
+                                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                                Style="{StaticResource WorkbenchSubtleStripStyle}"
+                                AutomationProperties.Name="Validating folder access">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="18" Height="18" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.TargetStatusMessage, Mode=OneWay}"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource ArchivistInkPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Empty State -->
+                            <Border
+                                Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay}"
+                                Style="{StaticResource WorkbenchSubtleStripStyle}"
+                                AutomationProperties.Name="Empty target state">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon
+                                        Glyph="&#xE8B7;"
+                                        FontSize="16"
+                                        Foreground="{ThemeResource ArchivistInkSecondaryBrush}"
+                                        AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.TargetStatusMessage, Mode=OneWay}"
+                                        TextWrapping="Wrap"
+                                        Foreground="{ThemeResource ArchivistInkSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Picker Cancelled State -->
+                            <InfoBar
+                                IsOpen="{x:Bind ViewModel.IsPickerCancelled, Mode=OneWay}"
+                                IsClosable="False"
+                                Severity="Informational"
+                                Title="Selection Cancelled"
+                                Message="{x:Bind ViewModel.TargetStatusMessage, Mode=OneWay}"
+                                AutomationProperties.Name="Folder picker cancelled notice" />
+
+                            <!-- Validation Error State -->
+                            <InfoBar
+                                IsOpen="{x:Bind ViewModel.HasValidationError, Mode=OneWay}"
+                                IsClosable="False"
+                                Severity="Error"
+                                Title="Target Unavailable"
+                                Message="{x:Bind ViewModel.TargetStatusMessage, Mode=OneWay}"
+                                AutomationProperties.Name="Target validation error" />
+
+                            <!-- Validated Target Readout -->
+                            <Border
+                                Visibility="{x:Bind ViewModel.HasValidatedTarget, Mode=OneWay}"
+                                Background="{ThemeResource ArchivistSemanticSafeBgBrush}"
+                                BorderBrush="{ThemeResource ArchivistSemanticSafeBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="12,10"
+                                AutomationProperties.Name="Validated target folder summary">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon
+                                            Glyph="&#xE73E;"
+                                            FontSize="14"
+                                            Foreground="{ThemeResource ArchivistSemanticSafeBrush}"
+                                            AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock
+                                            Text="Read-Only Access Verified"
+                                            FontWeight="SemiBold"
+                                            Foreground="{ThemeResource ArchivistSemanticSafeBrush}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.ValidatedTargetPath, Mode=OneWay}"
+                                        Style="{StaticResource WorkbenchMonoTextStyle}" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.TargetStatusMessage, Mode=OneWay}"
+                                        Style="{StaticResource WorkbenchCaptionStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. Scan Mode -->
+                    <Border Style="{StaticResource WorkbenchPanelStyle}">
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                Text="2. Inspection Mode"
+                                Style="{StaticResource WorkbenchSectionTitleStyle}"
+                                AutomationProperties.HeadingLevel="Level2" />
+
+                            <RadioButton
+                                GroupName="ScanModeGroup"
+                                IsChecked="{x:Bind ViewModel.IsSurfaceMode, Mode=TwoWay}"
+                                AutomationProperties.Name="Surface Scan (Metadata Only)">
+                                <StackPanel Spacing="2" Padding="0,2">
+                                    <TextBlock Text="Surface Scan — Metadata Only" FontWeight="SemiBold" />
+                                    <TextBlock
+                                        Text="Inspects paths, filenames, extensions, sizes, and timestamps. Never opens or reads file contents."
+                                        Style="{StaticResource WorkbenchCaptionStyle}" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton
+                                GroupName="ScanModeGroup"
+                                IsChecked="{x:Bind ViewModel.IsDeepMode, Mode=TwoWay}"
+                                AutomationProperties.Name="Deep Scan (Bounded Content and Metadata)">
+                                <StackPanel Spacing="2" Padding="0,2">
+                                    <TextBlock Text="Deep Scan — Bounded Content &amp; Metadata" FontWeight="SemiBold" />
+                                    <TextBlock
+                                        Text="Extracts bounded text and metadata for selected file families (parsers begin in Phase 3)."
+                                        Style="{StaticResource WorkbenchCaptionStyle}" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <!-- Deep Scan Eligible Families (visible only in Deep mode) -->
+                            <Border
+                                Visibility="{x:Bind ViewModel.IsDeepMode, Mode=OneWay}"
+                                Style="{StaticResource WorkbenchSubtleStripStyle}"
+                                Margin="24,4,0,0">
+                                <StackPanel Spacing="10">
+                                    <TextBlock
+                                        Text="Eligible File Families (Phase 3 Configuration)"
+                                        FontSize="13"
+                                        FontWeight="SemiBold" />
+
+                                    <ItemsControl ItemsSource="{x:Bind ViewModel.DeepScanFamilies}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:DeepScanFamilyViewModel">
+                                                <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                                                    <StackPanel Grid.Column="0" Spacing="1" Padding="0,0,12,0">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{x:Bind DisplayName}" FontWeight="Medium" FontSize="13" />
+                                                            <TextBlock
+                                                                Text="{x:Bind ExtensionsSummary}"
+                                                                FontFamily="{StaticResource ArchivistMonoFont}"
+                                                                FontSize="11"
+                                                                Foreground="{ThemeResource ArchivistInkSecondaryBrush}"
+                                                                VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Bind ScopeNote}" Style="{StaticResource WorkbenchCaptionStyle}" />
+                                                    </StackPanel>
+                                                    <CheckBox
+                                                        Grid.Column="1"
+                                                        IsChecked="{x:Bind IsEnabled, Mode=TwoWay}"
+                                                        MinWidth="0"
+                                                        AutomationProperties.Name="{x:Bind DisplayName}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Border
+                                        BorderBrush="{ThemeResource ArchivistBorderBrush}"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="0,8,0,0">
+                                        <ToggleSwitch
+                                            Header="Opt-in Vision AI for eligible images (Phase 4)"
+                                            IsOn="{x:Bind ViewModel.EnableVisionAnalysis, Mode=TwoWay}"
+                                            OnContent="Enabled when supported local/approved provider is active"
+                                            OffContent="Off (metadata only for images)"
+                                            AutomationProperties.Name="Opt-in Vision AI analysis for images" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. Read-Only Scan Execution & Progress -->
+                    <Border Style="{StaticResource WorkbenchPanelStyle}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="Configured Scope"
+                                        FontWeight="SemiBold" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.ScopeSummaryText, Mode=OneWay}"
+                                        Style="{StaticResource WorkbenchMonoTextStyle}" />
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="1"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    IsEnabled="{x:Bind ViewModel.CanStartLiveScan, Mode=OneWay}"
+                                    Command="{x:Bind ViewModel.StartScanCommand}"
+                                    Content="Start Read-Only Scan"
+                                    AutomationProperties.Name="Start read-only scan" />
+                                <Button
+                                    Grid.Column="2"
+                                    Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay}"
+                                    Command="{x:Bind ViewModel.CancelScanCommand}"
+                                    Content="Cancel"
+                                    AutomationProperties.Name="Cancel active scan" />
+                                <Button
+                                    Grid.Column="3"
+                                    Visibility="{x:Bind ViewModel.HasCompletedScan, Mode=OneWay}"
+                                    Command="{x:Bind ViewModel.ProceedToOrganizeCommand}"
+                                    Content="Continue to Organize →"
+                                    AutomationProperties.Name="Continue to Organize and Prompt" />
+                            </Grid>
+
+                            <ProgressBar
+                                Minimum="0"
+                                Maximum="100"
+                                Value="{x:Bind ViewModel.ScanProgressPercent, Mode=OneWay}"
+                                IsIndeterminate="{x:Bind ViewModel.IsIndeterminateProgress, Mode=OneWay}"
+                                AutomationProperties.Name="Scan progress" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Text="{x:Bind ViewModel.ScanStageText, Mode=OneWay}"
+                                    Style="{StaticResource WorkbenchCaptionStyle}" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Style="{StaticResource WorkbenchCaptionStyle}">
+                                        <Run Text="Discovered:" />
+                                        <Run Text="{x:Bind ViewModel.DiscoveredCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource WorkbenchCaptionStyle}">
+                                        <Run Text="Processed:" />
+                                        <Run Text="{x:Bind ViewModel.ProcessedCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource WorkbenchCaptionStyle}">
+                                        <Run Text="Skipped:" />
+                                        <Run Text="{x:Bind ViewModel.SkippedCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource WorkbenchCaptionStyle}">
+                                        <Run Text="Errors:" />
+                                        <Run Text="{x:Bind ViewModel.ErrorCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right Column: Visible & Editable Exclusions -->
+                <Border
+                    x:Name="ExclusionsPanel"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Margin="16,0,0,0"
+                    Style="{StaticResource WorkbenchPanelStyle}"
+                    VerticalAlignment="Stretch">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock
+                                    Text="3. Exclusions &amp; Guardrails"
+                                    Style="{StaticResource WorkbenchSectionTitleStyle}"
+                                    AutomationProperties.HeadingLevel="Level2" />
+                                <TextBlock
+                                    Text="Excluded folders, attributes, and custom patterns are never scanned, extracted, or sent to AI."
+                                    Style="{StaticResource WorkbenchCaptionStyle}" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                Content="Reset Defaults"
+                                Command="{x:Bind ViewModel.ResetExclusionsCommand}"
+                                VerticalAlignment="Top"
+                                AutomationProperties.Name="Reset exclusions to default rules" />
+                        </Grid>
+
+                        <!-- Add Custom Exclusion -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox
+                                x:Name="NewExclusionBox"
+                                Grid.Column="0"
+                                PlaceholderText="Add path or glob (e.g. *.tmp, Archive_Old)"
+                                FontFamily="{StaticResource ArchivistMonoFont}"
+                                Text="{x:Bind ViewModel.NewExclusionPattern, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                KeyDown="OnNewExclusionKeyDown"
+                                AutomationProperties.Name="New exclusion pattern"
+                                AutomationProperties.HelpText="Enter a custom folder path or glob pattern to exclude" />
+                            <Button
+                                Grid.Column="1"
+                                Content="Add"
+                                Command="{x:Bind ViewModel.AddCustomExclusionCommand}"
+                                AutomationProperties.Name="Add custom exclusion rule" />
+                        </Grid>
+
+                        <InfoBar
+                            IsOpen="{x:Bind ViewModel.HasExclusionInputError, Mode=OneWay}"
+                            IsClosable="False"
+                            Severity="Warning"
+                            Title="Exclusion Rule"
+                            Message="{x:Bind ViewModel.ExclusionInputError, Mode=OneWay}" />
+
+                        <!-- Exclusions List -->
+                        <ItemsControl
+                            ItemsSource="{x:Bind ViewModel.Exclusions}"
+                            AutomationProperties.Name="Configured exclusion rules">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ExclusionRuleViewModel">
+                                    <Border
+                                        BorderBrush="{ThemeResource ArchivistBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="0,8">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock
+                                                        Text="{x:Bind Pattern}"
+                                                        FontFamily="{StaticResource ArchivistMonoFont}"
+                                                        FontSize="12"
+                                                        FontWeight="SemiBold" />
+                                                    <Border
+                                                        Background="{ThemeResource ArchivistSurfaceSubtleBrush}"
+                                                        BorderBrush="{ThemeResource ArchivistBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="3"
+                                                        Padding="6,1">
+                                                        <TextBlock
+                                                            Text="{x:Bind KindBadge}"
+                                                            FontSize="10"
+                                                            Foreground="{ThemeResource ArchivistInkSecondaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock
+                                                    Text="{x:Bind Description}"
+                                                    Style="{StaticResource WorkbenchCaptionStyle}" />
+                                            </StackPanel>
+
+                                            <Button
+                                                Grid.Column="1"
+                                                Visibility="{x:Bind CanRemove}"
+                                                Tag="{x:Bind}"
+                                                Click="OnRemoveCustomExclusionClick"
+                                                ToolTipService.ToolTip="Remove custom exclusion"
+                                                AutomationProperties.Name="{x:Bind Pattern}">
+                                                <FontIcon Glyph="&#xE74D;" FontSize="12" AutomationProperties.AccessibilityView="Raw" />
+                                            </Button>
+
+                                            <ToggleSwitch
+                                                Grid.Column="2"
+                                                IsOn="{x:Bind IsEnabled, Mode=TwoWay}"
+                                                OnContent=""
+                                                OffContent=""
+                                                MinWidth="0"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="{x:Bind Pattern}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</Page>

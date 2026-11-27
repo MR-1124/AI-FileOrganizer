@@ -1,0 +1,26 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/AIFileOrganizer.AI/AIFileOrganizer.AI.csproj" />
+    <Project Path="src/AIFileOrganizer.App/AIFileOrganizer.App.csproj" Type="Classic C#">
+      <Platform Solution="*|Any CPU" Project="x64" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/AIFileOrganizer.Core/AIFileOrganizer.Core.csproj" />
+    <Project Path="src/AIFileOrganizer.Execution/AIFileOrganizer.Execution.csproj" />
+    <Project Path="src/AIFileOrganizer.Persistence/AIFileOrganizer.Persistence.csproj" />
+    <Project Path="src/AIFileOrganizer.Scanning/AIFileOrganizer.Scanning.csproj" />
+    <Project Path="src/AIFileOrganizer.ViewModels/AIFileOrganizer.ViewModels.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AIFileOrganizer.AITests/AIFileOrganizer.AITests.csproj" />
+    <Project Path="tests/AIFileOrganizer.ExecutionTests/AIFileOrganizer.ExecutionTests.csproj" />
+    <Project Path="tests/AIFileOrganizer.ScanningTests/AIFileOrganizer.ScanningTests.csproj" />
+    <Project Path="tests/AIFileOrganizer.UnitTests/AIFileOrganizer.UnitTests.csproj" />
+  </Folder>
+</Solution>

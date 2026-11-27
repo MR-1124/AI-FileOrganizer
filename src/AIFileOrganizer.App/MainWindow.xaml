@@ -1,0 +1,132 @@
+<Window
+    x:Class="AIFileOrganizer.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="AI File Organizer">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Custom Native Title Bar -->
+        <Grid
+            x:Name="AppTitleBar"
+            Grid.Row="0"
+            Height="44"
+            Padding="16,0"
+            ColumnDefinitions="Auto,*,Auto">
+            <StackPanel
+                Grid.Column="0"
+                Orientation="Horizontal"
+                Spacing="10"
+                VerticalAlignment="Center">
+                <FontIcon
+                    Glyph="&#xE8B7;"
+                    FontSize="16"
+                    Foreground="{ThemeResource ArchivistAccentPrimaryBrush}"
+                    AutomationProperties.AccessibilityView="Raw" />
+                <TextBlock
+                    Text="{x:Bind ViewModel.AppTitle}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ArchivistInkPrimaryBrush}"
+                    VerticalAlignment="Center" />
+                <Border
+                    Background="{ThemeResource ArchivistSurfaceSubtleBrush}"
+                    BorderBrush="{ThemeResource ArchivistBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8,2"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Text="{x:Bind ViewModel.PhaseBadgeLabel, Mode=OneWay}"
+                        FontSize="11"
+                        Foreground="{ThemeResource ArchivistInkSecondaryBrush}" />
+                </Border>
+            </StackPanel>
+
+            <Border
+                Grid.Column="2"
+                Margin="0,0,136,0"
+                Background="{ThemeResource ArchivistSemanticSafeBgBrush}"
+                BorderBrush="{ThemeResource ArchivistSemanticSafeBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="8,3"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="{x:Bind ViewModel.PrivacyPostureLabel, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon
+                        Glyph="&#xE72E;"
+                        FontSize="11"
+                        Foreground="{ThemeResource ArchivistSemanticSafeBrush}"
+                        AutomationProperties.AccessibilityView="Raw" />
+                    <TextBlock
+                        Text="{x:Bind ViewModel.PrivacyPostureLabel, Mode=OneWay}"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource ArchivistSemanticSafeBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Primary Navigation Shell -->
+        <NavigationView
+            x:Name="ShellNavigationView"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="True"
+            PaneDisplayMode="Left"
+            OpenPaneLength="236"
+            SelectionChanged="OnNavigationSelectionChanged"
+            AutomationProperties.Name="Primary Workbench Navigation">
+            <NavigationView.MenuItems>
+                <NavigationViewItem
+                    x:Name="ScanNavItem"
+                    Content="Scan &amp; Scope"
+                    Tag="ScanSetup"
+                    ToolTipService.ToolTip="Choose folder or drive, exclusions, and scan mode"
+                    AutomationProperties.Name="Scan and Scope">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8B7;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    x:Name="OrganizeNavItem"
+                    Content="Organize &amp; Prompt"
+                    Tag="Organize"
+                    ToolTipService.ToolTip="Choose destination root, instruction prompt, and generate validated proposals"
+                    AutomationProperties.Name="Organize and Prompt">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE90F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    x:Name="ReviewNavItem"
+                    Content="Review &amp; Apply"
+                    Tag="Review"
+                    ToolTipService.ToolTip="Review staged proposals, edit destinations, resolve collisions, and confirm apply"
+                    AutomationProperties.Name="Review and Apply">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8FD;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    x:Name="HistoryNavItem"
+                    Content="History &amp; Undo"
+                    Tag="History"
+                    ToolTipService.ToolTip="Inspect SQLite operation journal and safely undo eligible moves"
+                    AutomationProperties.Name="History and Undo">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE81C;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Frame
+                x:Name="ContentFrame"
+                Padding="24,16,24,24" />
+        </NavigationView>
+    </Grid>
+</Window>

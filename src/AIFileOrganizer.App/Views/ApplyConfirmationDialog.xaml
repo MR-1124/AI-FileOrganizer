@@ -1,0 +1,35 @@
+<ContentDialog
+    x:Class="AIFileOrganizer.App.Views.ApplyConfirmationDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Confirm Approved Organization Changes"
+    PrimaryButtonText="Apply Approved Changes"
+    CloseButtonText="Cancel (Keep All Files Unchanged)"
+    DefaultButton="Close"
+    PrimaryButtonClick="OnPrimaryButtonClick"
+    CloseButtonClick="OnCloseButtonClick">
+
+    <StackPanel Spacing="12" Width="460">
+        <InfoBar
+            IsOpen="True"
+            IsClosable="False"
+            Severity="Warning"
+            Title="Final Pre-Execution Confirmation"
+            Message="{x:Bind ViewModel.SummaryHeadline}" />
+
+        <Border Style="{StaticResource WorkbenchSubtleStripStyle}">
+            <StackPanel Spacing="6">
+                <TextBlock Text="Immutable Approved Plan Summary" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Bind ViewModel.BreakdownText}" Style="{StaticResource WorkbenchCaptionStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.VerificationPostureText}" Style="{StaticResource WorkbenchCaptionStyle}" />
+                <TextBlock
+                    Text="{x:Bind ViewModel.ApprovedPlan.PlanDigest}"
+                    Style="{StaticResource WorkbenchMonoTextStyle}" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock
+            Text="{x:Bind ViewModel.SafetyGuaranteeText}"
+            Style="{StaticResource WorkbenchCaptionStyle}" />
+    </StackPanel>
+</ContentDialog>

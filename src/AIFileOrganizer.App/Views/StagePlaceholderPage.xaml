@@ -1,0 +1,63 @@
+<Page
+    x:Class="AIFileOrganizer.App.Views.StagePlaceholderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock
+                    x:Name="TitleText"
+                    Style="{StaticResource WorkbenchPageTitleStyle}"
+                    AutomationProperties.HeadingLevel="Level1" />
+                <Border
+                    Background="{ThemeResource ArchivistSurfaceSubtleBrush}"
+                    BorderBrush="{ThemeResource ArchivistBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="10,4"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="PhaseText"
+                        FontSize="12"
+                        Foreground="{ThemeResource ArchivistInkSecondaryBrush}" />
+                </Border>
+            </StackPanel>
+
+            <TextBlock
+                x:Name="SummaryText"
+                Style="{StaticResource WorkbenchCaptionStyle}"
+                FontSize="14" />
+
+            <Border Style="{StaticResource WorkbenchPanelStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        Text="Planned Capabilities"
+                        Style="{StaticResource WorkbenchSectionTitleStyle}"
+                        AutomationProperties.HeadingLevel="Level2" />
+                    <ItemsControl x:Name="CapabilitiesList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4">
+                                    <FontIcon
+                                        Glyph="&#xE73E;"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource ArchivistAccentPrimaryBrush}"
+                                        AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock Text="{x:Bind}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <InfoBar
+                x:Name="SafetyBanner"
+                IsOpen="True"
+                IsClosable="False"
+                Severity="Informational"
+                Title="Safety Invariant" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>
