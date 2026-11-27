@@ -2,6 +2,7 @@
 
 > [!NOTE]
 > `v0.9.0-rc.3` supersedes `v0.9.0-rc.2` (Gate B guard fixes for `AppData`/Start Menu/atomic preflight checks) and `v0.9.0-rc.1`. Prior RC packaging scripts are stale and must not be used.
+> **License Bundle Notice:** Root `LICENSE` (**Apache-2.0**, covering AI File Organizer's own code and documentation) was added after `v0.9.0-rc.3` was built. Existing `rc.1`/`rc.2`/`rc.3` artifacts must not be distributed as licensed bundles; future release builds automatically include both `LICENSE` and `THIRD_PARTY_NOTICES.md` inside both the portable ZIP and PowerShell installer-script bundle.
 
 ## 1. Deployment Baseline & Runtime Prerequisites
 
@@ -56,8 +57,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging\Build-Release.
 ```
 
 `Build-Release.ps1` never deletes existing contents under `artifacts\release\` and refuses to overwrite an existing versioned bundle, ZIP, or checksum manifest. Outputs (ignored by `.gitignore` under `artifacts\release\`):
-- `AIFileOrganizer-0.9.0-rc.3-win-x64-portable.zip`
-- `AIFileOrganizer-0.9.0-rc.3-win-x64-installer\` (`payload\`, `Install.cmd`, `Install-AIFileOrganizer.ps1`, `Uninstall-AIFileOrganizer.ps1`, `PackagingGuards.ps1`)
-- `CHECKSUMS-0.9.0-rc.3-win-x64.sha256` (SHA-256 digests + byte sizes; verify via `Get-FileHash -Algorithm SHA256`)
+- `AIFileOrganizer-<version>-win-x64-portable.zip` (includes `LICENSE` and `THIRD_PARTY_NOTICES.md` at archive root)
+- `AIFileOrganizer-<version>-win-x64-installer\` (`LICENSE`, `THIRD_PARTY_NOTICES.md`, `payload\` containing `LICENSE` and `THIRD_PARTY_NOTICES.md`, `Install.cmd`, `Install-AIFileOrganizer.ps1`, `Uninstall-AIFileOrganizer.ps1`, `PackagingGuards.ps1`)
+- `CHECKSUMS-<version>-win-x64.sha256` (SHA-256 digests + byte sizes; verify via `Get-FileHash -Algorithm SHA256`)
 
 An optional Inno Setup 6 script template (`packaging\AIFileOrganizer.iss`) is also checked in for future CI environments where Inno Setup is available.

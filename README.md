@@ -65,13 +65,23 @@ dotnet test AIFileOrganizer.slnx -c Release -p:Platform=x64 --no-build --verbosi
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging\Build-Release.ps1 -Version 0.9.0-rc.3 -RuntimeIdentifier win-x64
 ```
 
-### Third-Party Dependencies & Licenses
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list of NuGet packages and licenses (`MIT`, `Apache-2.0`, and Microsoft Software License Terms).
+### License & Third-Party Dependencies
+- **Project License (Apache-2.0):** AI File Organizer's own source code and documentation are licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE) and [LICENSE_DECISION.md](LICENSE_DECISION.md).
+- **Separate Third-Party & External Terms:** Apache-2.0 covers only this project's own code and documentation; it does **not** replace or relicense third-party NuGet dependencies or Microsoft SDK terms ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)), separately licensed AI model weights, external cloud AI provider services, or user-created files.
+- **Release Note on Existing RCs:** Local `v0.9.0-rc.1`, `v0.9.0-rc.2`, and `v0.9.0-rc.3` archives were built before [LICENSE](LICENSE) was added and must not be distributed as licensed bundles; a future release candidate must be rebuilt under a new version after review.
 
 ---
 
 ## Documentation Map
 
+- **Repository, Licensing & Security**
+  - [License (Apache-2.0)](LICENSE)
+  - [License Decision Record](LICENSE_DECISION.md)
+  - [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+  - [Contributing Guidelines](CONTRIBUTING.md)
+  - [Security Policy](SECURITY.md)
+  - [Data Handling Reference](docs/guides/DATA_HANDLING.md)
+  - [External Release Validation Handoff](docs/guides/EXTERNAL_RELEASE_VALIDATION.md)
 - **Product & UX**
   - [Product Requirements Document (PRD)](docs/product/PRD.md)
   - [UX Flows & Native Windows Design Specification](docs/product/UX_FLOWS.md)

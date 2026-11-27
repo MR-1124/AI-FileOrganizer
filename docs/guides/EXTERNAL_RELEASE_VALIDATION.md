@@ -1,7 +1,8 @@
 # External Release Validation Handoff — AI File Organizer `v0.9.0-rc.3`
 
 > [!IMPORTANT]
-> **`v0.9.0-rc.3` is an unsigned local Release Candidate (`win-x64`) pending external validation.**  
+> **`v0.9.0-rc.3` is an unsigned local Release Candidate (`win-x64`) pending external validation — and pre-dates root `LICENSE` (`Apache-2.0`).**
+> Existing local `v0.9.0-rc.1`, `v0.9.0-rc.2`, and `v0.9.0-rc.3` archives were built before [LICENSE](../../LICENSE) was added and **must not** be distributed as licensed release bundles (preserve their checksums unchanged). A future release candidate (such as `v0.9.0-rc.4` or signed release) must be built after review so both `LICENSE` and `THIRD_PARTY_NOTICES.md` are bundled inside every deliverable.
 > Local `Release` build and automated verification (`166 / 166` tests, PowerShell 5.1 guard/AST checks, checksum manifests, payload hygiene, and isolated `AFO_DATA_DIR` EXE launch) passed on the build host. **External clean-VM install/upgrade/uninstall, interactive desktop accessibility/DPI checks, physical multi-volume interruption, authentic Authenticode signing, and Windows SmartScreen reputation remain `Not verified`.** Do **not** sign off for public release while any required gate below is `Not verified`.
 
 ---
@@ -43,7 +44,9 @@ Run in a clean read-only PowerShell session against `artifacts\release\` **witho
   - `AIFileOrganizer-0.9.0-rc.3-win-x64-installer\Uninstall-AIFileOrganizer.ps1` — `2913` bytes — `187A73CE326F7FCD2BE13FF758C116AFBC40D99CA2E4C7D6EC67752DBED1FE67`
   - `AIFileOrganizer-0.9.0-rc.3-win-x64-installer\Install.cmd` — `102` bytes — `637A657BEC5541AEDB02F965D9A8B9F385FD49F4F20F57BA7AB70151176EF65D`
 - [ ] **Confirm RC1 and RC2 manifests remain unchanged:** verify `CHECKSUMS.sha256` (`4/4` entries) and `CHECKSUMS-0.9.0-rc.2-win-x64.sha256` (`6/6` entries) report zero missing or mismatched files.
-- [ ] **Inspect portable ZIP and installer `payload\` hygiene:** confirm `THIRD_PARTY_NOTICES.md` and RC3 `RELEASE_NOTES.md` are present, `AIFileOrganizer.App.exe` / `AIFileOrganizer.App.dll` `ProductVersion` is `0.9.0-rc.3`, and zero `.db`, `.db-wal`, `.db-shm`, `.dpapi`, `.key`, `.pfx`, `.pem`, `.env*`, `*secret*`, `.gguf`, `.onnx`, test fixtures, or `.pdb` symbols exist.
+- [ ] **Inspect portable ZIP and installer bundle hygiene:**
+  - On historical `v0.9.0-rc.3`: confirm `THIRD_PARTY_NOTICES.md` and RC3 `RELEASE_NOTES.md` are present, `AIFileOrganizer.App.exe` / `AIFileOrganizer.App.dll` `ProductVersion` is `0.9.0-rc.3`, and zero `.db`, `.db-wal`, `.db-shm`, `.dpapi`, `.key`, `.pfx`, `.pem`, `.env*`, `*secret*`, `.gguf`, `.onnx`, test fixtures, or `.pdb` symbols exist.
+  - On any **new release candidate rebuilt after Apache-2.0 adoption**: additionally verify both `LICENSE` (unmodified canonical Apache-2.0) and `THIRD_PARTY_NOTICES.md` are present at the portable ZIP root (`payload\`) **and** at the PowerShell installer-script bundle root, matching the new candidate's checksum manifest.
 
 ---
 

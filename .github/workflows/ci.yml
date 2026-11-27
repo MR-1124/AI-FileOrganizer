@@ -1,0 +1,117 @@
+name: Windows CI (Build, Test, and Hygiene)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  repo-hygiene:
+    name: Repository Hygiene & Script Validation
+    runs-on: windows-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reject tracked artifacts, secrets, symbols, DBs, and model weights
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tracked = git ls-files
+          $violations = @($tracked | Where-Object {
+              $_ -match '^artifacts/' -or
+              $_ -match '(^|/)\.env(\.|$)' -or
+              $_ -match '\.(db|db-wal|db-shm|dpapi|pfx|pem|key|p12|cer|snk|pdb|gguf|onnx|safetensors|zip|exe|dll|binlog)$'
+          })
+          if ($violations.Count -gt 0) {
+              Write-Host ("::error::Disallowed tracked file(s) found:`n" + ($violations -join "`n"))
+              exit 1
+          }
+          Write-Host "Checked $($tracked.Count) tracked files: 0 disallowed paths/extensions found."
+
+      - name: Validate Windows PowerShell 5.1 script syntax, license/notice presence, and Markdown relative links
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($req in @('LICENSE', 'THIRD_PARTY_NOTICES.md')) {
+              if (-not (Test-Path -LiteralPath $req)) {
+                  throw "Required root legal/notice file missing: '$req'"
+              }
+          }
+          $pkgScripts = Get-ChildItem -Path 'packaging' -Filter '*.ps1' -File
+          foreach ($s in $pkgScripts) {
+              $tokens = $null; $errors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseFile($s.FullName, [ref]$tokens, [ref]$errors)
+              if ($errors -and $errors.Count -gt 0) {
+                  throw "PowerShell 5.1 parse error in $($s.Name): $($errors | Out-String)"
+              }
+          }
+
+          $mdFiles = @(Get-ChildItem -Path '.' -Filter '*.md' -File) + (Get-ChildItem -Path 'docs' -Filter '*.md' -Recurse -File)
+          $broken = @()
+          foreach ($md in $mdFiles) {
+              $content = Get-Content -LiteralPath $md.FullName -Raw
+              foreach ($m in [regex]::Matches($content, '\[[^\]]+\]\(([^)]+)\)')) {
+                  $target = $m.Groups[1].Value.Split('#')[0].Trim()
+                  if ([string]::IsNullOrWhiteSpace($target) -or $target -match '^(https?|mailto):') { continue }
+                  if (-not (Test-Path -LiteralPath (Join-Path $md.DirectoryName $target))) {
+                      $broken += "$($md.FullName) -> $target"
+                  }
+              }
+          }
+          if ($broken.Count -gt 0) {
+              throw ("Broken Markdown link(s):`n" + ($broken -join "`n"))
+          }
+          Write-Host "Validated $($pkgScripts.Count) PowerShell scripts and $($mdFiles.Count) Markdown files cleanly."
+
+  build-and-test:
+    name: Restore, Build & Test (Release x64)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}\.nuget\packages
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: .nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore dependencies (x64)
+        run: dotnet restore AIFileOrganizer.slnx -p:Platform=x64
+
+      - name: Build solution (Release x64)
+        run: dotnet build AIFileOrganizer.slnx -c Release -p:Platform=x64 --no-restore
+
+      - name: Run full test suite (Release x64)
+        run: dotnet test AIFileOrganizer.slnx -c Release -p:Platform=x64 --no-build --verbosity normal
+
+      - name: Report CI scope and remaining manual release gates
+        shell: pwsh
+        if: always()
+        run: |
+          @(
+            "## Windows CI Verification Summary"
+            "- **Restore:** ``dotnet restore AIFileOrganizer.slnx -p:Platform=x64``"
+            "- **Build:** ``dotnet build AIFileOrganizer.slnx -c Release -p:Platform=x64 --no-restore``"
+            "- **Test:** ``dotnet test AIFileOrganizer.slnx -c Release -p:Platform=x64 --no-build --verbosity normal``"
+            "- **Constraints:** Local-only/mocked adapters (zero live Ollama, cloud API keys, signing secrets, or release artifact publishing)."
+            "- **Manual Release Gates Remaining:** External clean Windows 11 VM install/upgrade/uninstall, interactive desktop Narrator/DPI checks, physical multi-volume interruption, authentic Authenticode signing, and Windows SmartScreen reputation."
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

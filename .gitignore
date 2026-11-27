@@ -15,7 +15,17 @@ TestResults/
 *.pem
 *.key
 *.env
+.env
 .env.*
 *.log
 *.tmp
 *.bak
+*.pdb
+*.gguf
+*.onnx
+*.safetensors
+*.p12
+*.cer
+*.snk
+*.binlog
+*.userprefs

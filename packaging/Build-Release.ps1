@@ -16,8 +16,15 @@ Assert-SafeReleaseBuildInputs -Version $Version -RuntimeIdentifier $RuntimeIdent
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $appProject = Join-Path $repoRoot "src\AIFileOrganizer.App\AIFileOrganizer.App.csproj"
+$licenseFile = Join-Path $repoRoot "LICENSE"
 $noticesFile = Join-Path $repoRoot "THIRD_PARTY_NOTICES.md"
 $releaseNotesSource = Join-Path $repoRoot "docs\RELEASE_NOTES_v$Version.md"
+if (-not (Test-Path -LiteralPath $licenseFile)) {
+    throw "Required root license file not found: '$licenseFile'."
+}
+if (-not (Test-Path -LiteralPath $noticesFile)) {
+    throw "Required third-party notices file not found: '$noticesFile'."
+}
 if (-not (Test-Path -LiteralPath $releaseNotesSource)) {
     throw "Release notes file not found for version '$Version': '$releaseNotesSource'."
 }
@@ -53,9 +60,10 @@ if ($LASTEXITCODE -ne 0) {
 # Remove debug symbol files (.pdb) from release payload
 Get-ChildItem -Path $payloadDir -Recurse -Include *.pdb | Remove-Item -Force
 
-# Copy mandatory notices and release notes
-Copy-Item -Path $noticesFile -Destination (Join-Path $payloadDir "THIRD_PARTY_NOTICES.md") -Force
-Copy-Item -Path $releaseNotesSource -Destination (Join-Path $payloadDir "RELEASE_NOTES.md") -Force
+# Copy project license, mandatory dependency notices, and release notes into payload (and portable ZIP root)
+Copy-Item -LiteralPath $licenseFile -Destination (Join-Path $payloadDir "LICENSE") -Force
+Copy-Item -LiteralPath $noticesFile -Destination (Join-Path $payloadDir "THIRD_PARTY_NOTICES.md") -Force
+Copy-Item -LiteralPath $releaseNotesSource -Destination (Join-Path $payloadDir "RELEASE_NOTES.md") -Force
 
 # Hygiene verification: forbid accidental DBs, DPAPI vaults, keys, env files, or model weights in payload
 $forbidden = Get-ChildItem -Path $payloadDir -Recurse -File | Where-Object {
@@ -68,10 +76,12 @@ if ($forbidden) {
     throw "Release payload hygiene check FAILED: found forbidden artifact(s): $names"
 }
 
-# Stage installer wrapper scripts and shared path guards
-Copy-Item -Path $guardsPath -Destination (Join-Path $installerBundleDir "PackagingGuards.ps1") -Force
-Copy-Item -Path (Join-Path $PSScriptRoot "Install-AIFileOrganizer.ps1") -Destination (Join-Path $installerBundleDir "Install-AIFileOrganizer.ps1") -Force
-Copy-Item -Path (Join-Path $PSScriptRoot "Uninstall-AIFileOrganizer.ps1") -Destination (Join-Path $installerBundleDir "Uninstall-AIFileOrganizer.ps1") -Force
+# Stage installer wrapper scripts, shared path guards, license, and dependency notices at bundle root
+Copy-Item -LiteralPath $licenseFile -Destination (Join-Path $installerBundleDir "LICENSE") -Force
+Copy-Item -LiteralPath $noticesFile -Destination (Join-Path $installerBundleDir "THIRD_PARTY_NOTICES.md") -Force
+Copy-Item -LiteralPath $guardsPath -Destination (Join-Path $installerBundleDir "PackagingGuards.ps1") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Install-AIFileOrganizer.ps1") -Destination (Join-Path $installerBundleDir "Install-AIFileOrganizer.ps1") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Uninstall-AIFileOrganizer.ps1") -Destination (Join-Path $installerBundleDir "Uninstall-AIFileOrganizer.ps1") -Force
 
 $installCmd = @"
 @echo off
@@ -87,6 +97,8 @@ $lines = @()
 foreach ($artifact in @(
     $portableZipPath,
     (Join-Path $payloadDir "AIFileOrganizer.App.exe"),
+    (Join-Path $installerBundleDir "LICENSE"),
+    (Join-Path $installerBundleDir "THIRD_PARTY_NOTICES.md"),
     (Join-Path $installerBundleDir "PackagingGuards.ps1"),
     (Join-Path $installerBundleDir "Install-AIFileOrganizer.ps1"),
     (Join-Path $installerBundleDir "Uninstall-AIFileOrganizer.ps1"),
