@@ -27,7 +27,7 @@ public sealed partial class ShellViewModel : ObservableObject
         ? "Local-Only Default · Non-Destructive (No Overwrite)"
         : "Opt-In Cloud Enabled · Pre-Send Disclosure Active";
 
-    public string PhaseBadgeLabel => "v0.9.0-rc.3 · Release Candidate";
+    public string PhaseBadgeLabel => "v0.9.0-rc.4 · Release Candidate";
 
     public void NavigateTo(NavigationDestination destination)
     {

@@ -3,10 +3,10 @@
 ; (Inno Setup was not installed in the build environment).
 
 #define MyAppName "AI File Organizer"
-#define MyAppVersion "0.9.0-rc.3"
+#define MyAppVersion "0.9.0-rc.4"
 #define MyAppPublisher "AI File Organizer"
 #define MyAppExeName "AIFileOrganizer.App.exe"
-#define PayloadDir "..\artifacts\release\AIFileOrganizer-0.9.0-rc.3-win-x64-installer\payload"
+#define PayloadDir "..\artifacts\release\AIFileOrganizer-0.9.0-rc.4-win-x64-installer\payload"
 
 [Setup]
 AppId={{8D6B4F43-2C7E-4B18-8E5D-6F8A1F5D8C10}

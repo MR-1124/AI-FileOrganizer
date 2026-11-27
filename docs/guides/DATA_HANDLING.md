@@ -1,7 +1,7 @@
 # Data Handling Reference (Technical Architecture Summary)
 
 > [!NOTE]
-> This technical reference summarizes observed behavior from source inspection of **AI File Organizer `v0.9.0-rc.3`**. It is **not** legal advice and is **not** a substitute for a formal privacy policy or legal review.
+> This technical reference summarizes observed behavior from source inspection of **AI File Organizer `v0.9.0-rc.4`**. It is **not** legal advice and is **not** a substitute for a formal privacy policy or legal review.
 > In particular: when **Local-Only Mode** is turned off and you explicitly approve a cloud batch, selected metadata, optional bounded excerpts, or `<= 2 MB` image bytes **are transmitted** to your chosen cloud provider.
 
 ---

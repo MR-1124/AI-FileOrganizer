@@ -2,7 +2,7 @@
 
 ## Pre-Release Status
 
-AI File Organizer is currently at **`v0.9.0-rc.3`**, an **unsigned local release candidate** pending external clean-VM, interactive accessibility/DPI, Authenticode signing, and SmartScreen verification.
+AI File Organizer is currently at **`v0.9.0-rc.4`**, an **unsigned local release candidate** pending external clean-VM, interactive accessibility/DPI, Authenticode signing, and SmartScreen verification.
 
 ## Reporting a Vulnerability
 

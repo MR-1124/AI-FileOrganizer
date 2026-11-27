@@ -42,7 +42,7 @@ if ($running) {
     throw "AI File Organizer is currently running from '$targetExe'. Close the application cleanly before installing or upgrading."
 }
 
-Write-Host "Installing AI File Organizer (v0.9.0-rc.3, unpackaged per-user self-contained) to '$resolvedInstallDir'..."
+Write-Host "Installing AI File Organizer (v0.9.0-rc.4, unpackaged per-user self-contained) to '$resolvedInstallDir'..."
 New-Item -ItemType Directory -Path $resolvedInstallDir -Force | Out-Null
 
 # Replace only files supplied by this release payload. Do not recursively clear the install directory.
@@ -65,7 +65,7 @@ $uninstallCmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$inst
 $payloadKb = [int]((Get-ChildItem -Path $resolvedInstallDir -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1KB)
 
 Set-ItemProperty -Path $UninstallRegistryKey -Name "DisplayName" -Value "AI File Organizer (Preview RC)"
-Set-ItemProperty -Path $UninstallRegistryKey -Name "DisplayVersion" -Value "0.9.0-rc.3"
+Set-ItemProperty -Path $UninstallRegistryKey -Name "DisplayVersion" -Value "0.9.0-rc.4"
 Set-ItemProperty -Path $UninstallRegistryKey -Name "Publisher" -Value "AI File Organizer"
 Set-ItemProperty -Path $UninstallRegistryKey -Name "InstallLocation" -Value $resolvedInstallDir
 Set-ItemProperty -Path $UninstallRegistryKey -Name "DisplayIcon" -Value $targetExe

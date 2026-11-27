@@ -4,7 +4,7 @@ A native Windows desktop application (C# + WinUI 3 + Windows App SDK) that helps
 
 ## Project Status
 
-**Current Phase:** `v0.9.0-rc.3` Local Release Candidate *(Phase 8 + Pre-Release Gate B Guard Remediation Complete — Supersedes `v0.9.0-rc.2` & `v0.9.0-rc.1`; Unsigned Local Release Build; Stopped Before External Distribution)*  
+**Current Phase:** `v0.9.0-rc.4` Local Release Candidate *(Apache-2.0 Licensed Source/Docs + Bundled Legal Notices — Supersedes Pre-License `v0.9.0-rc.1`–`rc.3`; Unsigned Local Release Build; Stopped Before External Distribution)*  
 **Repository contents:** Source code, tests, and documentation are intended for version control. Build outputs, local databases/credentials, and `artifacts/` release bundles are ignored; reproduce RC artifacts using the documented release build script. The local RC bundles are not included in the source repository.
 **What Exists Today:**
 - **Phase 2 Desktop Shell (`AIFileOrganizer.App`, `ViewModels`, `Core`):** Runnable WinUI 3 desktop shell (`Unpackaged`, `WindowsPackageType=None`) targeting `.NET 10 LTS` (`net10.0-windows10.0.26100.0`) with `Microsoft.WindowsAppSDK 2.7.0`, navigation shell, `Scan & Scope` setup/live-scan UI, and `Settings & Baseline` page.
@@ -18,13 +18,13 @@ A native Windows desktop application (C# + WinUI 3 + Windows App SDK) that helps
   - Advisory `ProposalGenerationService` & `ProposalAiResponseValidator` (read-only on disk), `ProposalPathPolicyValidator`, `ConflictAnalysisService` (`Skip` / `Keep Both` suffixing only — zero overwrite or delete), and SHA-256 `ApprovedExecutionPlan` (`ApprovalPlanBuilder`) strengthened pre-confirmation with bounded (`<= 128 MB`) SHA-256 source sealing.
   - Isolated `AIFileOrganizer.Execution` (`FileExecutionService`, `WindowsFileTransferEngine`, `JournalRecoveryService`, `UndoService`) enforcing pre-apply TOCTOU size/mtime/SHA-256 drift & collision revalidation, cross-volume copy+SHA-256+promote+remove, SQLite `operation_journal` crash recovery (`InterruptedRecovered`), and safe-only Undo.
   - Full WinUI 3 staging flow: `ScanSetupPage` → `OrganizePage` → `ReviewPage` (adaptive layout, keyboard navigation, `62/62` named interactive XAML controls) + `ApplyConfirmationDialog` → `HistoryPage`.
-- **Phase 8 & Pre-Release Packaging Gate (`packaging/`, `docs/guides/`):**
-  - Self-contained unpackaged **`win-x64`** Release build (`SelfContained=true`, `WindowsAppSDKSelfContained=true` — bundles `.NET 10` + `WindowsAppSDK 2.7.0` with zero external runtime prerequisites), deliverable as a **portable ZIP** and a **PowerShell installer-script bundle** (not an `.exe` installer), guarded by `PackagingGuards.ps1` (strict app-specific `%LocalAppData%` / `%AppData%` / Start Menu paths, reparse-point refusal, atomic `-RemoveUserData` preflight, non-overwriting versioned `CHECKSUMS-0.9.0-rc.3-win-x64.sha256`, preserves prior RC artifacts). *(Supersedes `v0.9.0-rc.2` and `v0.9.0-rc.1`.)*
+- **Phase 8 & Release Packaging (`packaging/`, `docs/guides/`):**
+  - Self-contained unpackaged **`win-x64`** Release build (`SelfContained=true`, `WindowsAppSDKSelfContained=true` — bundles `.NET 10` + `WindowsAppSDK 2.7.0` with zero external runtime prerequisites), deliverable as a **portable ZIP** and a **PowerShell installer-script bundle** (not an `.exe` installer), bundling `LICENSE` (Apache-2.0) and `THIRD_PARTY_NOTICES.md` inside both formats, guarded by `PackagingGuards.ps1` (strict app-specific `%LocalAppData%` / `%AppData%` / Start Menu paths, reparse-point refusal, atomic `-RemoveUserData` preflight, non-overwriting versioned `CHECKSUMS-0.9.0-rc.4-win-x64.sha256`, preserving prior `rc.1`–`rc.3` artifacts).
 - **Automated Tests:** `AIFileOrganizer.UnitTests` (38), `AIFileOrganizer.ScanningTests` (50), `AIFileOrganizer.AITests` (48), and `AIFileOrganizer.ExecutionTests` (30) — **166 / 166 passing** in Release mode with zero real API keys or Ollama required.
 
 **Known Limits & Remaining Pre-Release Blockers:**
-- Unsigned binaries (`v0.9.0-rc.3` is unsigned locally; Windows SmartScreen requires authentic Authenticode signing before external distribution).
-- `win-x64` only (`ARM64` deferred); external clean Windows 11 VM install/upgrade/uninstall (no Hyper-V/Sandbox/VM available; live scripts never run against active HKCU), interactive Narrator / Accessibility Insights / `150%`–`200%` visual DPI checks, physical multi-volume disconnect, and live API/Ollama calls remain unverified.
+- Unsigned binaries (`v0.9.0-rc.4` is unsigned locally; Windows SmartScreen requires authentic Authenticode signing before external distribution).
+- `win-x64` only (`ARM64` deferred); external clean Windows 11 VM install/upgrade/uninstall (no Hyper-V/Sandbox/VM available; live scripts never run against active HKCU), interactive Narrator / Accessibility Insights / `150%`–`200%` visual DPI checks, physical multi-volume disconnect, and live API/Ollama calls remain `Not verified`.
 
 ---
 
@@ -61,8 +61,8 @@ dotnet build AIFileOrganizer.slnx -c Release -p:Platform=x64
 # Run all 166 unit, scanning, AI, and execution tests (Release)
 dotnet test AIFileOrganizer.slnx -c Release -p:Platform=x64 --no-build --verbosity normal
 
-# Build self-contained unpackaged RC3 artifacts & versioned SHA-256 checksums
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging\Build-Release.ps1 -Version 0.9.0-rc.3 -RuntimeIdentifier win-x64
+# Build self-contained unpackaged RC4 artifacts & versioned SHA-256 checksums
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging\Build-Release.ps1 -Version 0.9.0-rc.4 -RuntimeIdentifier win-x64
 ```
 
 ### License & Third-Party Dependencies
@@ -95,7 +95,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging\Build-Release.
   - [Cloud AI Providers, Credentials & Disclosure Guide](docs/guides/CLOUD_AI_PROVIDERS_GUIDE.md)
   - [Install, Upgrade & Release Build Guide](docs/guides/INSTALL_AND_UPDATE.md)
   - [User Data, Credentials, Backup & Recovery Guide](docs/guides/USER_DATA_AND_RECOVERY.md)
-  - [Release Notes v0.9.0-rc.3](docs/RELEASE_NOTES_v0.9.0-rc.3.md)
+  - [Release Notes v0.9.0-rc.4](docs/RELEASE_NOTES_v0.9.0-rc.4.md)
+  - [Release Notes v0.9.0-rc.3 (Superseded)](docs/RELEASE_NOTES_v0.9.0-rc.3.md)
   - [Release Notes v0.9.0-rc.2 (Superseded)](docs/RELEASE_NOTES_v0.9.0-rc.2.md)
   - [Release Notes v0.9.0-rc.1 (Superseded)](docs/RELEASE_NOTES_v0.9.0-rc.1.md)
   - [Test & Verification Strategy](docs/testing/TEST_STRATEGY.md)

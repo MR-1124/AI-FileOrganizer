@@ -1,9 +1,12 @@
-# Release Notes — AI File Organizer `v0.9.0-rc.3` (Release Candidate)
+# Release Notes — AI File Organizer `v0.9.0-rc.3` (Release Candidate — Superseded)
+
+> [!WARNING]
+> **SUPERSEDED BY [`v0.9.0-rc.4`](RELEASE_NOTES_v0.9.0-rc.4.md):** Do **not** distribute `v0.9.0-rc.3`. Although `rc.3` resolved the Gate B packaging guard defects, `rc.3` was built **before** the project adopted **Apache License, Version 2.0** in root `LICENSE`. Existing `rc.3` artifacts and checksums remain preserved for audit traceability; use `v0.9.0-rc.4` (or later) for licensed bundle packaging.
 
 > [!IMPORTANT]
-> **`v0.9.0-rc.3` supersedes `v0.9.0-rc.2` (and `v0.9.0-rc.1`).** During the Pre-Release Validation Gate on `v0.9.0-rc.2`, Gate B identified three guard defects in `packaging/PackagingGuards.ps1` / `Uninstall-AIFileOrganizer.ps1`: (1) a copy-paste duplicate `Programs` reparse check inside `Assert-SafePerUserInstallDirectory` that threw `"Refusing uninstall ..."` before checking empty `$LocalAppData`, (2) missing drive-root/profile-root/reparse guards on `$env:AppData` (`$RoamingAppDataRoot`) and `Start Menu\Programs` shortcut paths, and (3) `-RemoveUserData` validation occurring after removing binaries rather than atomically upfront. Both `rc.1` and `rc.2` artifacts and manifests are preserved untouched; do not distribute superseded builds.
+> **`v0.9.0-rc.3` superseded `v0.9.0-rc.2` (and `v0.9.0-rc.1`).** During the Pre-Release Validation Gate on `v0.9.0-rc.2`, Gate B identified three guard defects in `packaging/PackagingGuards.ps1` / `Uninstall-AIFileOrganizer.ps1`: (1) a copy-paste duplicate `Programs` reparse check inside `Assert-SafePerUserInstallDirectory` that threw `"Refusing uninstall ..."` before checking empty `$LocalAppData`, (2) missing drive-root/profile-root/reparse guards on `$env:AppData` (`$RoamingAppDataRoot`) and `Start Menu\Programs` shortcut paths, and (3) `-RemoveUserData` validation occurring after removing binaries rather than atomically upfront. Both `rc.1` and `rc.2` artifacts and manifests are preserved untouched; do not distribute superseded builds.
 
-**Release Candidate Tag:** `v0.9.0-rc.3`  
+**Release Candidate Tag:** `v0.9.0-rc.3` *(Superseded)*  
 **Target Platform & Architecture:** Windows 11 (`24H2 Enterprise/Education`, `25H2`, `26H2+`) **`x64`** (`win-x64`; binary compile floor `10.0.17763.0`)  
 **Deployment Model:** **Unpackaged** Win32 desktop (`WindowsPackageType=None`), **Self-Contained** (`.NET 10` runtime + `Microsoft.WindowsAppSDK 2.7.0` bundled app-locally — zero external runtime prerequisites or Administrator UAC required)  
 **Deliverable Formats:** Self-contained **portable ZIP** (`AIFileOrganizer-0.9.0-rc.3-win-x64-portable.zip`), **PowerShell installer-script bundle** (`AIFileOrganizer-0.9.0-rc.3-win-x64-installer\` with `Install.cmd`, `Install-AIFileOrganizer.ps1`, `Uninstall-AIFileOrganizer.ps1`, `PackagingGuards.ps1`, and `payload\`), and versioned **checksum manifest** (`CHECKSUMS-0.9.0-rc.3-win-x64.sha256`). *(Note: No native `.exe` / Inno Setup installer binary is generated locally; an optional `.iss` template is stored under `packaging/` for CI use.)*  
